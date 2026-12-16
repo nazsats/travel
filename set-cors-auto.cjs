@@ -9,7 +9,14 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const BUCKET_NAME = 'travel-783bc.firebasestorage.app';
+const BUCKET_NAME = process.env.FIREBASE_STORAGE_BUCKET;
+const clientId = process.env.FIREBASE_CLI_CLIENT_ID;
+const clientSecret = process.env.FIREBASE_CLI_CLIENT_SECRET;
+
+if (!BUCKET_NAME || !clientId || !clientSecret) {
+    console.error('Set FIREBASE_STORAGE_BUCKET, FIREBASE_CLI_CLIENT_ID and FIREBASE_CLI_CLIENT_SECRET.');
+    process.exit(1);
+}
 
 // Read refresh token from firebase-tools config
 const configPath = path.join(os.homedir(), '.config', 'configstore', 'firebase-tools.json');
@@ -32,8 +39,8 @@ if (!refreshToken) {
 function getAccessToken(refreshToken) {
     return new Promise((resolve, reject) => {
         const body = new URLSearchParams({
-            client_id: '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com',
-            client_secret: 'j9iVZfS8ystkEuhdqDMJ',
+            client_id: clientId,
+            client_secret: clientSecret,
             grant_type: 'refresh_token',
             refresh_token: refreshToken,
         }).toString();
